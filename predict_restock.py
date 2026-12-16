@@ -34,17 +34,17 @@ def muat_stok(stok_path):
     terakhir = stok.sort_values("tanggal").groupby("item").agg(
         stok=("stok", "last"), satuan=("satuan", "last")
     )
+    terakhir["gram_per_satuan"] = 1000.0
 
     gram_path = MODEL_DIR / "gram_per_satuan.csv"
     if gram_path.exists():
-        gram_table = pd.read_csv(gram_path, index_col=0)
-    else:
-        gram_table = pd.DataFrame(columns=["gram_per_satuan"])
+        gram = pd.read_csv(gram_path, index_col=0)
+        if "gram_per_satuan" in gram.columns:
+            mapped = terakhir.index.map(gram["gram_per_satuan"])
+            terakhir["gram_per_satuan"] = pd.Series(mapped, index=terakhir.index).fillna(1000.0)
 
-    terakhir["gram_per_satuan"] = terakhir["gram_per_satuan"].fillna(1000)
     terakhir["stok_gram"] = terakhir["stok"] * terakhir["gram_per_satuan"]
     return terakhir
-
 
 def usage_dari_penjualan(cups_path, matrix_path=HERE / "parsed_menu_telkop_matrix.csv"):
     cups = pd.read_csv(cups_path, parse_dates=["tanggal"]).set_index("tanggal").sort_index()
