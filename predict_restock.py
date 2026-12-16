@@ -25,8 +25,14 @@ HARI_OPERASIONAL = 6          # target ramalan: 6 hari kerja ke depan
 
 
 def muat_parameter():
-    with open(MODEL_DIR / "parameter.json") as f:
-        return json.load(f)
+    param_path = MODEL_DIR / "parameter.json"
+    if param_path.exists():
+        with open(param_path) as f:
+            return json.load(f)
+    return {
+        "faktor_aman": 1.2,
+        "basis_ramalan": "total pemakaian 6 hari kerja terakhir",
+    }
 
 
 def muat_stok(stok_path):
@@ -34,14 +40,19 @@ def muat_stok(stok_path):
     stok["item"] = stok["item"].astype(str).str.strip()
     stok["tanggal"] = pd.to_datetime(stok["tanggal"], errors="coerce")
 
-    gram = pd.read_csv(MODEL_DIR / "gram_per_satuan.csv", index_col=0)
+    gram_path = MODEL_DIR / "gram_per_satuan.csv"
     terakhir = stok.sort_values("tanggal").groupby("item").agg(
         stok=("stok", "last"), satuan=("satuan", "last"))
-    terakhir["gram_per_satuan"] = terakhir.index.map(gram["gram_per_satuan"])
+
+    if gram_path.exists():
+        gram = pd.read_csv(gram_path, index_col=0)
+        terakhir["gram_per_satuan"] = terakhir.index.map(gram["gram_per_satuan"])
+    else:
+        terakhir["gram_per_satuan"] = 1000
+
     terakhir["gram_per_satuan"] = terakhir["gram_per_satuan"].fillna(1000)
     terakhir["stok_gram"] = terakhir["stok"] * terakhir["gram_per_satuan"]
     return terakhir
-
 
 def usage_dari_penjualan(cups_path, matrix_path=HERE / "data" / "parsed_menu_telkop_matrix.csv"):
     """Ubah data penjualan (cup per menu) menjadi pemakaian bahan (gram).
