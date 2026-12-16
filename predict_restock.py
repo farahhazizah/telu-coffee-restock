@@ -118,7 +118,11 @@ def ramalan_aturan(usage):
 
 
 def ramalan_ml(usage):
-    paket = joblib.load(MODEL_DIR / "model_direct_6step.joblib")
+    model_path = MODEL_DIR / "model_direct_6step.joblib"
+    if not model_path.exists():
+        return usage.tail(HARI_OPERASIONAL).sum().rename("ramalan_6hari")
+
+    paket = joblib.load(model_path)
     fitur, kolom_X = paket["fitur"], paket["kolom_X"]
 
     hasil = {}
@@ -127,24 +131,16 @@ def ramalan_ml(usage):
         if seri.sum() == 0:
             hasil[bahan] = 0.0
             continue
-        baris = pd.DataFrame(
-            [
-                {
-                    "y1": seri[-1],
-                    "y6": seri[-6],
-                    "y7": seri[-7],
-                    "roll6": seri[-6:].mean(),
-                    "roll12": seri[-12:].mean(),
-                    "hari": (usage.index[-1].dayofweek + 1) % 7,
-                    "item": bahan,
-                }
-            ]
-        )
+        baris = pd.DataFrame([{
+            "y1": seri[-1], "y6": seri[-6], "y7": seri[-7],
+            "roll6": seri[-6:].mean(), "roll12": seri[-12:].mean(),
+            "hari": (usage.index[-1].dayofweek + 1) % 7,
+            "item": bahan,
+        }])
         X = pd.get_dummies(baris[fitur + ["item"]], columns=["item"]).astype(float)
         X = X.reindex(columns=kolom_X, fill_value=0)
         hasil[bahan] = float(sum(paket["models"][h].predict(X)[0] for h in range(1, 7)))
     return pd.Series(hasil).rename("ramalan_6hari")
-
 
 def rekomendasi(usage, stok, ramalan, faktor):
     baris = []
