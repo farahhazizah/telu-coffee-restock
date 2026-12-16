@@ -13,11 +13,10 @@ import predict_restock as pr
 
 HERE = Path(__file__).resolve().parent
 MODEL_DIR = HERE / "models" / "forecast_6hari"
-USAGE_CSV = HERE / "data" / "synthetic_daily_usage.csv"
-STOK_CSV = HERE / "data" / "stok_telkop.csv"
-CUPS_CSV = HERE / "data" / "synthetic_daily_cups.csv"
-MATRIX_CSV = HERE / "data" / "parsed_menu_telkop_matrix.csv"
-
+USAGE_CSV = HERE / "synthetic_daily_usage.csv"
+STOK_CSV = HERE / "stok_telkop.csv"
+CUPS_CSV = HERE / "synthetic_daily_cups.csv"
+MATRIX_CSV = HERE / "parsed_menu_telkop_matrix.csv"
 WARNA = {"KRITIS": "#c0392b", "WASPADA": "#e67e22", "AMAN": "#27ae60"}
 
 st.set_page_config(page_title="Restock Tel-U Coffee", page_icon="☕", layout="wide")
