@@ -10,8 +10,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 MODEL_DIR = HERE / "models" / "forecast_6hari"
-USAGE_CSV = HERE / "data" / "synthetic_daily_usage.csv"
-STOK_CSV = HERE / "data" / "stok_telkop.csv"
+USAGE_CSV = HERE / "synthetic_daily_usage.csv"
+STOK_CSV = HERE / "stok_telkop.csv"
 HARI_OPERASIONAL = 6
 
 
@@ -46,7 +46,7 @@ def muat_stok(stok_path):
     return terakhir
 
 
-def usage_dari_penjualan(cups_path, matrix_path=HERE / "data" / "parsed_menu_telkop_matrix.csv"):
+def usage_dari_penjualan(cups_path, matrix_path=HERE / "parsed_menu_telkop_matrix.csv"):
     cups = pd.read_csv(cups_path, parse_dates=["tanggal"]).set_index("tanggal").sort_index()
     matrix = pd.read_csv(matrix_path, index_col="menu")
     matrix = matrix.reindex(cups.columns).fillna(0)
