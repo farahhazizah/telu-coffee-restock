@@ -44,12 +44,11 @@ def muat_stok(stok_path):
         stok=("stok", "last"), satuan=("satuan", "last"))
 
     gram_path = MODEL_DIR / "gram_per_satuan.csv"
-    if gram_path.exists():
-        gram = pd.read_csv(gram_path, index_col=0)
-        terakhir["gram_per_satuan"] = terakhir.index.map(gram["gram_per_satuan"])
-    else:
-        terakhir["gram_per_satuan"] = 1000
-
+if gram_path.exists():
+    gram_table = pd.read_csv(gram_path, index_col=0)
+else:
+    gram_table = pd.DataFrame(columns=["gram_per_satuan"])
+           
     terakhir["gram_per_satuan"] = terakhir["gram_per_satuan"].fillna(1000)
     terakhir["stok_gram"] = terakhir["stok"] * terakhir["gram_per_satuan"]
     return terakhir
