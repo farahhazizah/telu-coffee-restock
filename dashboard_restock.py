@@ -53,8 +53,11 @@ def hitung_ramalan(metode, usage_path):
 
 
 parameter = muat_parameter()
-gram_table = pd.read_csv(MODEL_DIR / "gram_per_satuan.csv", index_col=0)
-
+gram_path = MODEL_DIR / "gram_per_satuan.csv"
+if gram_path.exists():
+    gram_table = pd.read_csv(gram_path, index_col=0)
+else:
+    gram_table = pd.DataFrame(columns=["gram_per_satuan"])
 
 # ---------------------------------------------------------------- sidebar
 st.sidebar.title("☕ Pengaturan")
@@ -77,7 +80,7 @@ faktor = st.sidebar.slider(
     help="1.4 = cadangan 40% di atas perkiraan kebutuhan 6 hari.",
 )
 
-st.sidebar.caption(f"Cakupan uji pada data ini: **{parameter['cakupan_uji']}%**")
+st.sidebar.caption(f"Cakupan uji pada data ini: **{parameter.get('cakupan_uji', '-')}**")
 st.sidebar.divider()
 st.sidebar.caption(
     "Data pemakaian bersifat sintetis (dibangkitkan dari resep × jumlah cup), "
